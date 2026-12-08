@@ -903,6 +903,7 @@ footer nav a:hover{color:var(--ink)}
       <div class="hp" aria-hidden="true"><label for="fWeb">Company website</label><input id="fWeb" name="company_website" type="text" tabindex="-1" autocomplete="off"></div>
       <button class="btn" type="submit">Send inquiry
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></button>
+      <p><a href="/privacy">Privacy and contact information</a></p>
       <div class="form-msg" id="formMsg" role="status" aria-live="polite"></div>
     </form>
   </div>
@@ -925,13 +926,14 @@ footer nav a:hover{color:var(--ink)}
     </div>
     <div class="foot-row">
       <p>© 2026 MH Services LLC. Medical Device Tax Deductions is offered through MH Services LLC.<br>The Tax Firm · chris@mhservicesllc.com · (702) 498-2144</p>
-      <nav aria-label="Footer"><a href="#programs">Programs</a><a href="#calculator">Calculator</a><a href="#savings">Tax savings</a><a href="#faq">FAQ</a><a href="/blog">Articles</a><a href="#contact">Contact</a></nav>
+      <nav aria-label="Footer"><a href="#programs">Programs</a><a href="#calculator">Calculator</a><a href="#savings">Tax savings</a><a href="#faq">FAQ</a><a href="/blog">Articles</a><a href="#contact">Contact</a><a href="/privacy">Privacy</a></nav>
       <p class="tm">TBi3® is a registered U.S. trademark. REBOOTBLOOD™ is a trademark with a U.S. application pending. Both are used with permission.</p>
     </div>
     <div class="foot-word" aria-hidden="true">$500M+</div>
   </div>
 </footer>
 
+<script src="/campaign-attribution.js"></script>
 <script>
 (function(){
   'use strict';
@@ -1103,9 +1105,10 @@ footer nav a:hover{color:var(--ink)}
     }
     var btn = form.querySelector('button[type=submit]'), label = btn.firstChild.nodeValue;
     btn.disabled = true; btn.firstChild.nodeValue = 'Sending… ';
-    fetch('/api/lead', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(Object.fromEntries(new FormData(form).entries()))})
-      .then(function(r){ if (!r.ok) throw new Error('Request failed'); })
-      .then(function(){ form.reset(); btn.disabled = false; btn.firstChild.nodeValue = label; msg.className = 'form-msg ok'; msg.textContent = 'Thank you. Your inquiry is in, and we\'ll reach out to schedule a call.'; })
+    fetch('/api/lead', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(Object.assign(Object.fromEntries(new FormData(form).entries()), { campaign: window.MDCampaign ? window.MDCampaign.current(window) : null }))})
+      .then(function(r){ if (!r.ok) throw new Error('Request failed'); return r.json(); })
+      .then(function(result){ if (result.delivered !== true) throw new Error('Delivery not confirmed'); })
+      .then(function(){ form.reset(); btn.disabled = false; btn.firstChild.nodeValue = label; msg.className = 'form-msg ok'; msg.textContent = 'Your inquiry was accepted by our email service. The team will follow up about scheduling.'; })
       .catch(function(){ btn.disabled = false; btn.firstChild.nodeValue = label; msg.className = 'form-msg err';
         msg.innerHTML = 'That didn\'t send. Please email <a href="mailto:chris@mhservicesllc.com">chris@mhservicesllc.com</a>, call <a href="tel:+17024982144">(702) 498-2144</a>, or <a href="https://calendly.com/chriscraig702/medical-device-tax-strategy" target="_blank" rel="noopener">book on the calendar</a>.'; });
   });

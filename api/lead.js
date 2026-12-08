@@ -8,10 +8,10 @@
 //   SMTP_PASS      a Google App Password for that mailbox (16 chars, no spaces)
 //   LEAD_TO_EMAIL  where leads land (optional; defaults to SMTP_USER)
 //
-// Until SMTP_USER/SMTP_PASS are set, submissions still succeed and are written
-// to the function logs so no lead is lost.
+// Unconfigured or failed delivery returns an error. Never log submitted lead details.
 
 const tls = require('tls');
+const { validate: validateCampaign } = require('../campaign-attribution.js');
 
 const esc = (s = '') =>
   String(s).replace(/[&<>"']/g, (c) =>
@@ -106,22 +106,25 @@ module.exports = async (req, res) => {
   // Honeypot — bots fill hidden fields. Pretend success, drop silently.
   if (body.company_website) return res.status(200).json({ ok: true });
 
-  const name = (body.name || '').trim();
-  const email = (body.email || '').trim();
-  const phone = (body.phone || '').trim();
-  const profile = (body.profile || '').trim();
-  const income = (body.income || '').trim();
-  const message = (body.message || '').trim();
+  const field = (key) => typeof body[key] === 'string' ? body[key].trim() : '';
+  const name = field('name');
+  const email = field('email');
+  const phone = field('phone');
+  const profile = field('profile');
+  const income = field('income');
+  const message = field('message');
 
-  if (!name || name.length > 120) return res.status(400).json({ error: 'A valid name is required.' });
+  if (!name || name.length > 120 || /[\r\n]/.test(name)) return res.status(400).json({ error: 'A valid name is required.' });
   if (!isEmail(email)) return res.status(400).json({ error: 'A valid email is required.' });
   if (message.length > 5000) return res.status(400).json({ error: 'Message is too long.' });
 
   const submittedAt = new Date().toLocaleString('en-US', { timeZone: 'America/Los_Angeles' }) + ' PT';
+  const campaign = validateCampaign(body.campaign);
   const rows = [
     ['Name', name], ['Email', email], ['Phone', phone || '—'],
     ['Profile', profile || '—'], ['Income', income || '—'],
     ['Message', message || '—'], ['Submitted', submittedAt],
+    ...(campaign ? Object.entries(campaign) : []),
   ];
   const html =
     '<h2 style="font-family:Arial,sans-serif;color:#0e2a47">New consultation request</h2>' +
@@ -137,8 +140,8 @@ module.exports = async (req, res) => {
   const TO = process.env.LEAD_TO_EMAIL || USER;
 
   if (!USER || !PASS) {
-    console.log('[lead] (email not configured) ', JSON.stringify({ name, email, phone, profile, income, message, submittedAt }));
-    return res.status(200).json({ ok: true, delivered: false });
+    console.error('[lead] email delivery is not configured');
+    return res.status(503).json({ error: 'Email delivery is unavailable. Please use the calendar or contact the team directly.' });
   }
 
   try {
@@ -148,10 +151,11 @@ module.exports = async (req, res) => {
       subject: `New consultation request — ${name}`,
       text, html,
     });
+    // This counts SMTP-accepted notifications, not qualified leads or booked calls.
+    console.info('[campaign_conversion]', JSON.stringify({ event: 'lead_notification_accepted', campaign }));
     return res.status(200).json({ ok: true, delivered: true });
   } catch (err) {
-    console.error('[lead] SMTP error:', err && err.message);
-    console.log('[lead] (delivery failed) ', JSON.stringify({ name, email, phone, profile, income, message, submittedAt }));
+    console.error('[lead] email delivery failed');
     return res.status(502).json({ error: 'Could not send the message.' });
   }
 };

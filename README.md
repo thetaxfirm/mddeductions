@@ -32,7 +32,7 @@ There is no build command and no framework — it's static HTML plus one Node se
 
 ## Turn on lead delivery (Environment Variables)
 
-The form posts to `/api/lead`, which sends the lead through your own Google Workspace mailbox over SMTP — no third-party email service. Until you add the variables below, submissions still succeed and are written to the function logs (Vercel → Deployments → **Functions** → logs) so nothing is lost.
+The form posts to `/api/lead`, which sends the lead through your own Google Workspace mailbox over SMTP — no third-party email service. Until you add the variables below, the form returns a delivery-unavailable error and offers direct contact and Calendly links. Failed requests do not log submitted contact, financial or message fields.
 
 | Variable | Example | Purpose |
 |----------|---------|---------|
@@ -47,7 +47,7 @@ The form posts to `/api/lead`, which sends the lead through your own Google Work
 
 Set the variables in **Vercel → Project → Settings → Environment Variables** (mark `SMTP_PASS` as Sensitive), then **redeploy** — env changes only take effect on a new deployment.
 
-Because the mail is sent from and to your own Google domain, it lands in the inbox and passes SPF/DKIM/DMARC automatically — no domain verification needed.
+An accepted SMTP response means the email service accepted the notification; it does not prove inbox delivery. Verify mailbox delivery and domain authentication separately using the configured provider.
 
 ## After deploying — quick checklist
 
@@ -62,3 +62,13 @@ Because the mail is sent from and to your own Google domain, it lands in the inb
 - Fonts (Fraunces + Archivo) load asynchronously and never block first paint.
 - The form includes a hidden honeypot field; bot submissions are dropped silently.
 - `vercel.json` sets a Content-Security-Policy scoped to the site's own origin plus Google Fonts. If you later add a third-party script (analytics, chat widget, pixel), add its domain to the `script-src` / `connect-src` directives or it will be blocked.
+
+## Campaign attribution
+
+`campaign-attribution.js` accepts only the approved LinkedIn campaign labels. A tab-scoped reference expires after 30 minutes and is omitted for GPC, DNT or `measurement=off`. It is forwarded to the exact Calendly event and included in website inquiry email notifications. Raw URLs, browsing history and arbitrary UTM values are not recorded.
+
+After SMTP acceptance, the function logs a `lead_notification_accepted` event containing approved campaign labels only. This is a notification count, not a qualified-lead, booking or inbox-delivery count. Failed and honeypot submissions do not emit it. Existing historical logs are not modified.
+
+Paid link tags: `utm_source=linkedin&utm_medium=paid_social&utm_campaign=md_deductions_20261208_14d&utm_content=md_paid01` (or `md_paid02`). Organic content labels remain `md01` through `md08`, campaign `md_deductions_20261208_21d`. Native LinkedIn leads must be counted in LinkedIn by campaign/form separately.
+
+`/privacy` is the disclosure for the website and planned LinkedIn inquiry form. The build mirrors `privacy.html` into the served directory. Publish and verify it before using the URL in an ad. Tests use an isolated mocked SMTP transport: `node --test tests/*.test.cjs`. They do not send email or use live records.

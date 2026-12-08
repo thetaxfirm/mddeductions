@@ -41,6 +41,7 @@ const DO_NOT_COPY = new Set([
   'api',
   'content',
   'scripts',
+  'tests',
   'package.json',
   'package-lock.json',
   'pnpm-lock.yaml',
@@ -226,6 +227,7 @@ ${chrome.header}
   }
 </main>
 ${chrome.footer}
+<script src="/campaign-attribution.js" defer></script>
 </body>
 </html>`;
 }
@@ -321,6 +323,7 @@ ${post.bodyHtml}
   </article>
 </main>
 ${chrome.footer}
+<script src="/campaign-attribution.js" defer></script>
 </body>
 </html>`;
 }
