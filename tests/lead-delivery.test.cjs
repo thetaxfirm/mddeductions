@@ -59,7 +59,8 @@ test('real frontend requires delivered true before resetting or claiming email a
  const block=html.split('/* ---------- lead form:')[1].split('*/')[1].split('})();')[0];
  for (const payload of [{ok:true},{ok:true,delivered:false},{ok:true,delivered:true}]) {
   let submit,reset=0;const button={disabled:false,firstChild:{nodeValue:'Send inquiry'}};
-  const form={company_website:{value:''},name:{value:'Isolated fixture',focus(){}},email:{value:'fixture@example.invalid',checkValidity:()=>true,focus(){}},querySelector:()=>button,reset:()=>reset++,addEventListener:(_,fn)=>submit=fn};
+  const field={focus(){},addEventListener(){},setAttribute(){},removeAttribute(){},getAttribute(){return null;}};
+  const form={company_website:{value:''},name:{...field,value:'Isolated fixture'},email:{...field,value:'fixture@example.invalid',checkValidity:()=>true},querySelector:()=>button,reset:()=>reset++,addEventListener:(_,fn)=>submit=fn};
   const msg={className:'',textContent:'',innerHTML:''};
   const context={$:(id)=>id==='leadForm'?form:msg,window:{},FormData:class{entries(){return [['name','Isolated fixture'],['email','fixture@example.invalid']];}},fetch:async()=>({ok:true,json:async()=>payload}),Object,JSON};
   vm.runInNewContext(block,context);submit({preventDefault(){}});await new Promise(setImmediate);

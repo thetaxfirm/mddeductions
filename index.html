@@ -37,9 +37,9 @@
   color-scheme: dark;
   --bg:#050506; --bg2:#0a0a0c; --panel:#101013; --panel2:#17171b;
   --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.15);
-  --ink:#f5f6f8; --ink2:#a8acb5; --ink3:#71757e;
+  --ink:#f5f6f8; --ink2:#a8acb5; --ink3:#8e929b;
   --red:#e0313d; --red-d:#ba232c; --blue:#3d8bff; --blue-d:#1f56cf;
-  --paper:#ffffff; --pink:#0b0b0d; --pink2:#4a4d55; --pink3:#80838b; --pline:rgba(10,10,12,.1);
+  --paper:#ffffff; --pink:#0b0b0d; --pink2:#4a4d55; --pink3:#696c74; --pline:rgba(10,10,12,.1);
   --disp:'Cabinet Grotesk', ui-sans-serif, system-ui, sans-serif;
   --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --gut: clamp(16px, 4.4vw, 64px);
@@ -56,6 +56,10 @@ section[id], .tool{scroll-margin-top:72px}
 .tnum{font-variant-numeric:tabular-nums}
 :focus-visible{outline:2px solid var(--blue); outline-offset:3px; border-radius:6px}
 .disp{font-family:var(--disp)}
+.skip{position:absolute; left:12px; top:-120px; z-index:100; background:var(--ink); color:#050506; font:600 15px/1 var(--sans); padding:14px 20px; border-radius:999px; text-decoration:none}
+.skip:focus{top:12px}
+main:focus, .disc:focus{outline:none}
+.sr-only{position:absolute!important; width:1px!important; height:1px!important; padding:0!important; margin:-1px!important; overflow:hidden!important; clip:rect(0,0,0,0)!important; white-space:nowrap!important; border:0!important}
 sup.r{font-size:.42em; vertical-align:1.15em; line-height:0; margin-left:.08em; font-family:var(--sans); font-weight:500; letter-spacing:0}
 
 /* ---------- header ---------- */
@@ -67,7 +71,7 @@ sup.r{font-size:.42em; vertical-align:1.15em; line-height:0; margin-left:.08em; 
 .brand b span{font-weight:400; color:var(--ink2)}
 .brand small{font-size:11.5px; color:var(--ink3); margin-top:5px; white-space:nowrap}
 .nav{display:flex; gap:28px}
-.nav a{white-space:nowrap; text-decoration:none; font-size:14.5px; color:var(--ink2); transition:color .2s}
+.nav a{white-space:nowrap; text-decoration:none; font-size:14.5px; color:var(--ink2); padding:2px 0; transition:color .2s}
 .nav a:hover{color:var(--ink)}
 .nav .nav-cta{display:none}
 .btn{display:inline-flex; align-items:center; gap:10px; border:0; cursor:pointer; text-decoration:none; white-space:nowrap;
@@ -95,6 +99,12 @@ sup.r{font-size:.42em; vertical-align:1.15em; line-height:0; margin-left:.08em; 
 .hero-media img, .hero-media video{position:absolute; inset:0; width:100%; height:100%; object-fit:contain; object-position:100% 45%}
 .hero-media video{opacity:0; transition:opacity 1.2s ease}
 .hero-media video.on{opacity:1}
+.vid-btn{position:absolute; z-index:2; top:88px; right:var(--gut); width:40px; height:40px; display:flex; align-items:center; justify-content:center; padding:0; border-radius:999px; border:1px solid var(--line2); background:rgba(5,5,6,.55); color:var(--ink); cursor:pointer; transition:background .25s}
+.vid-btn:hover{background:rgba(5,5,6,.85)}
+.vid-btn[hidden]{display:none}
+.vid-btn svg{width:14px; height:14px}
+.vid-btn .i-play, .vid-btn.paused .i-pause{display:none}
+.vid-btn.paused .i-play{display:block}
 .hero-media::after{content:""; position:absolute; inset:0; background:
   linear-gradient(90deg, rgba(0,0,0,.92) 0%, rgba(0,0,0,.72) 34%, rgba(0,0,0,0) 62%),
   linear-gradient(0deg, #050506 0%, rgba(5,5,6,.6) 14%, rgba(5,5,6,0) 34%)}
@@ -271,8 +281,8 @@ section.block{padding:clamp(84px,11vw,150px) 0; position:relative}
 .tool{margin-top:56px; background:var(--panel); border-radius:24px; box-shadow:inset 0 0 0 1px var(--line), inset 0 1px 0 rgba(255,255,255,.05)}
 .tabs{display:flex; position:relative; gap:4px; padding:8px; border-bottom:1px solid var(--line); overflow-x:auto}
 .tab{position:relative; z-index:1; background:none; border:0; color:var(--ink3); font:600 15px/1 var(--sans); padding:14px 20px; border-radius:999px; cursor:default; white-space:nowrap; transition:color .25s; display:flex; align-items:center; gap:10px}
-.tab[aria-selected="true"]{color:#050506}
-.tab:not([aria-selected="true"]):hover{color:var(--ink)}
+.tab.on{color:#050506}
+.tab:not(.on):hover{color:var(--ink)}
 .tab img{height:15px; width:auto}
 .tab-ind{position:absolute; z-index:0; top:8px; bottom:8px; left:8px; background:var(--ink); border-radius:999px; transition:transform .4s cubic-bezier(.2,.8,.2,1), width .4s cubic-bezier(.2,.8,.2,1)}
 .tool-body{display:grid; grid-template-columns:minmax(260px, 380px) 1fr}
@@ -371,7 +381,7 @@ tr.strong td{color:var(--ink); font-weight:700}
 .compare{display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:60px}
 .cmp{padding:32px; border-radius:22px; background:var(--panel); box-shadow:inset 0 0 0 1px var(--line)}
 .cmp.good{background:linear-gradient(160deg, rgba(61,139,255,.13), rgba(61,139,255,0) 55%), var(--panel2); box-shadow:inset 0 0 0 1px rgba(61,139,255,.35)}
-.cmp .tag{font-size:13.5px; font-weight:600; color:var(--red)}
+.cmp .tag{font-size:13.5px; font-weight:600; color:#e84a55}
 .cmp.good .tag{color:var(--blue)}
 .cmp h3{font-family:var(--disp); font-weight:700; font-size:30px; margin:8px 0 12px; line-height:1.1; letter-spacing:-.02em}
 .cmp p{color:var(--ink2); margin:0; font-size:15.5px}
@@ -438,6 +448,7 @@ details.all summary{cursor:pointer; display:inline-flex; gap:10px; align-items:c
 .soro-wrap .soro-blog{max-width:none!important; font-family:var(--sans)!important; color:var(--pink)!important}
 .soro-wrap h1, .soro-wrap h2, .soro-wrap h3{font-family:var(--disp)!important; letter-spacing:-.015em}
 .soro-wrap a{color:var(--pink)}
+.soro-wrap .soro-blog-card-date{color:var(--pink3)!important}
 
 /* contact */
 .contact{position:relative; overflow:hidden; padding:clamp(90px,12vw,170px) 0}
@@ -462,6 +473,8 @@ form.lead{background:rgba(16,16,19,.86); -webkit-backdrop-filter:blur(18px) satu
 textarea{min-height:110px; resize:vertical}
 select{appearance:none; -webkit-appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a8acb5' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 12px center; background-size:16px; padding-right:38px}
 .hp{position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden}
+.form-note{margin:4px 0 14px; font-size:13px; line-height:1.5; color:var(--ink2)}
+.form-note a{color:var(--ink)}
 form.lead .btn{width:100%; justify-content:center; margin-top:6px}
 .btn[disabled]{opacity:.6; cursor:progress}
 .form-msg{display:none; margin-top:16px; padding:14px 16px; border-radius:14px; font-size:14.5px}
@@ -489,6 +502,7 @@ footer nav a:hover{color:var(--ink)}
 </style>
 </head>
 <body>
+<a class="skip" href="#top">Skip to content</a>
 
 <header class="hdr" id="hdr">
   <div class="wrap">
@@ -512,17 +526,18 @@ footer nav a:hover{color:var(--ink)}
   </div>
 </header>
 
-<main id="top">
+<main id="top" tabindex="-1">
 
 <section class="hero">
   <div class="hero-media" aria-hidden="true">
     <img src="/assets/hero.jpg" alt="Medical blood-treatment device with a touchscreen and tubing, on a wheeled stand" width="2400" height="1357" fetchpriority="high">
     <video id="heroVid" muted loop playsinline preload="none" poster="/assets/hero.jpg" data-src="/assets/hero-loop.mp4"></video>
   </div>
+  <button type="button" class="vid-btn" id="vidBtn" aria-label="Pause background video" hidden><svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg></button>
   <div class="wrap">
     <p class="eyebrow"><i aria-hidden="true"></i>For entrepreneurs and high W-2 earners</p>
     <p class="big tnum" aria-label="More than 500 million dollars"><span class="cur">$</span>500M<span class="plus">+</span></p>
-    <p class="figcap"><b>in deductions delivered</b> for our clients over the last three years.<sup><a href="#disclosures">1</a></sup></p>
+    <p class="figcap"><b>in deductions delivered</b> for our clients over the last three years.<sup><a href="#disclosures" aria-label="Disclosure 1">1</a></sup></p>
     <h1>Depreciate your taxable income. <span>Build out clinics that treat patients.</span></h1>
     <p class="lede">Our tax strategies build out clinics in high-demand medical fields like personal injury and personal wellness, each structured around your tax position and scaled to the income you need to offset.</p>
     <div class="hero-sub">
@@ -534,7 +549,7 @@ footer nav a:hover{color:var(--ink)}
   </div>
   <div class="proof">
     <ul>
-      <li><b>Year one</b><span>the deduction lands in the first year, not spread over six</span></li>
+      <li><b>Year one</b><span>the deduction can land in the first year, not spread over six</span></li>
       <li><b>6</b><span>locations live, staffed, scheduling and billing today</span></li>
       <li><b>2</b><span>clinic programs across personal injury and personal wellness</span></li>
       <li><b>Active</b><span>for people who take a real role in the clinic, not passive investors</span></li>
@@ -551,13 +566,13 @@ footer nav a:hover{color:var(--ink)}
     </div>
     <div class="who">
       <div><span class="who-tag">Entrepreneurs</span><b>Offset business income.</b><p>Clinic depreciation offsets your other business income first, with no §461(l) cap on that portion.</p></div>
-      <div><span class="who-tag">High W-2 earners</span><b>Offset wages and Roth conversions.</b><p>Up to $512,000 a year on a joint return ($256,000 single) offsets nonbusiness income. The rest carries forward as an NOL.</p></div>
+      <div><span class="who-tag">High W-2 earners</span><b>Offset wages and Roth conversions.</b><p>Up to $512,000 a year for 2026 on a joint return ($256,000 single) offsets nonbusiness income. The rest carries forward as an NOL.</p></div>
     </div>
     <div class="steps">
       <div class="step"><small>01</small><b>Fund</b><p>Your company funds medical equipment for a clinic at fair market value, with cash or recourse financing from an unrelated lender.</p></div>
       <div class="step"><small>02</small><b>Place</b><p>The equipment is installed in a clinic and treating patients before December 31, which sets up this year's deduction.</p></div>
       <div class="step"><small>03</small><b>Operate</b><p>Your company staffs the nurses and technicians, manages scheduling and bills every treatment, with our team behind you.</p></div>
-      <div class="step"><small>04</small><b>Depreciate</b><p>The deduction lands in the first year, sized to the income you want to offset, and you earn a share of the clinic's revenue.</p></div>
+      <div class="step"><small>04</small><b>Depreciate</b><p>The deduction can land in the first year, sized to the income you want to offset, and you earn a share of the clinic's revenue.</p></div>
     </div>
     <div class="banner">
       <img src="/assets/suite.jpg" alt="A private treatment suite at night with a treatment chair and medical console" width="2400" height="1029" loading="lazy">
@@ -609,7 +624,7 @@ footer nav a:hover{color:var(--ink)}
     <div class="dep-tool">
       <div class="field dep-ctl">
         <label for="depCost">Income to offset <output id="depOut" class="tnum">$500,000</output></label>
-        <input type="range" id="depCost" min="250000" max="3000000" step="25000" value="500000">
+        <input type="range" id="depCost" min="250000" max="3000000" step="25000" value="500000" aria-valuetext="$500,000">
         <dl class="ranges">
           <div><dt>EBOO clinic program</dt><dd class="tnum">$300K–500K</dd></div>
           <div><dt>TBi3<sup>®</sup> unit, personal injury</dt><dd class="tnum">$1M per unit</dd></div>
@@ -617,8 +632,8 @@ footer nav a:hover{color:var(--ink)}
         </dl>
       </div>
       <div>
-        <div class="dep-kpis" aria-live="polite">
-          <div class="k1"><span>Deducted this year with our strategy</span><b class="tnum" id="dBonus">$500,000</b></div>
+        <div class="dep-kpis">
+          <div class="k1"><span>Deducted this year with our strategy</span><b class="tnum" id="dBonus" aria-hidden="true">$500,000</b><span class="sr-only" id="dBonusLive" aria-live="polite" aria-atomic="true">$500,000</span></div>
           <div><span>Deducted this year the standard way</span><b class="tnum" id="dStd">$100,000</b></div>
           <div><span>Moved into this year</span><b class="tnum" id="dFwd">$400,000</b></div>
         </div>
@@ -633,7 +648,7 @@ footer nav a:hover{color:var(--ink)}
       </div>
     </div>
     <div class="dep-facts">
-      <div><h3>Permanent law</h3><p>The first-year write-off became permanent federal law in 2025, for equipment acquired after January 19, 2025. No phase-out to plan around.</p></div>
+      <div><h3>Permanent law</h3><p>The first-year write-off became permanent federal law in 2025 (P.L. 119-21), for equipment acquired after January 19, 2025. No phase-out to plan around.</p></div>
       <div><h3>Year-end deadline</h3><p>The clinic equipment has to be treating patients by December 31 for the deduction to count this year. We document every step.</p></div>
       <div><h3>Financing counts</h3><p>Financed dollars count toward the deduction, so a down payment of around 12.5% can support the whole deduction.</p></div>
       <div><h3>New or used</h3><p>Used equipment qualifies when it's your first use and it's acquired arm's-length from an unrelated seller. Recapture under §1245 applies on a later sale.</p></div>
@@ -648,18 +663,18 @@ footer nav a:hover{color:var(--ink)}
     <div class="tool">
       <div class="tabs">
         <span class="tab-ind" id="tabInd" aria-hidden="true"></span>
-        <span class="tab" id="tab-eboo" aria-selected="true" data-k="eboo">EBOO <small style="font-weight:400; opacity:.7">RebootBlood™</small></span>
+        <span class="tab on" id="tab-eboo">EBOO <small style="font-weight:400; opacity:.7">RebootBlood™</small></span>
       </div>
       <div class="tool-body" id="calcPanel">
         <div class="inputs">
           <div class="field">
             <label for="cPrice">Revenue per treatment <output id="oPrice" class="tnum">$1,375</output></label>
-            <input type="range" id="cPrice" min="1250" max="1500" step="5" value="1375">
+            <input type="range" id="cPrice" min="1250" max="1500" step="5" value="1375" aria-valuetext="$1,375">
             <div class="hint" id="priceHint">Typical EBOO treatment $1,250–$1,500. Equipment typically $300K–500K.</div>
           </div>
           <div class="field">
             <label for="cVol">Treatments per month <output id="oVol" class="tnum">43</output></label>
-            <input type="range" id="cVol" min="5" max="150" step="1" value="43">
+            <input type="range" id="cVol" min="5" max="150" step="1" value="43" aria-valuetext="43 treatments per month">
             <div class="hint">43 a month is about 2 a day, 5 days a week</div>
           </div>
           <details class="assume">
@@ -668,14 +683,14 @@ footer nav a:hover{color:var(--ink)}
               <div class="num"><label for="cCogs">COGS / treatment ($)</label><input id="cCogs" type="number" inputmode="numeric" min="0" step="10" value="300"></div>
               <div class="num"><label for="cCost">Equipment cost ($)</label><input id="cCost" type="number" inputmode="numeric" min="0" step="10000" value="350000"></div>
               <div class="num"><label for="cDown">Down payment ($)</label><input id="cDown" type="number" inputmode="numeric" min="0" step="5000" value="50000"></div>
-              <div class="num"><label for="cRate">Interest rate (%)</label><input id="cRate" type="number" inputmode="decimal" min="0" max="20" step="0.05" value="4.35"></div>
+              <div class="num"><label for="cRate">Assumed interest rate (%)</label><input id="cRate" type="number" inputmode="decimal" min="0" max="20" step="0.05" value="4.35"></div>
               <div class="num"><label for="cTerm">Term (years)</label><input id="cTerm" type="number" inputmode="numeric" min="1" max="25" step="1" value="15"></div>
               <div class="num"><label for="cFin">Financed</label><input id="cFin" type="text" value="$300,000" readonly tabindex="-1"></div>
             </div>
           </details>
         </div>
-        <div class="results" aria-live="polite">
-          <div class="headline-num"><span class="v tnum" id="rOwner">$250,085</span><span class="u">your cash flow per year, after debt service</span></div>
+        <div class="results">
+          <div class="headline-num"><span class="v tnum" id="rOwner" aria-hidden="true">$250,085</span><span class="sr-only" id="rOwnerLive" aria-live="polite" aria-atomic="true">$250,085</span><span class="u">your cash flow per year, after debt service</span></div>
           <div class="kpis">
             <div class="kpi"><span>Your first-year deduction</span><b class="tnum" id="rBonus">$350,000</b></div>
             <div class="kpi"><span>Annual treatment revenue</span><b class="tnum" id="rRevY">$709,500</b></div>
@@ -702,18 +717,18 @@ footer nav a:hover{color:var(--ink)}
     <div class="tool">
       <div class="tabs">
         <span class="tab-ind" id="tabIndT" aria-hidden="true"></span>
-        <span class="tab" id="tab-tbi3" aria-selected="true" data-k="tbi3">TBi3 <small style="font-weight:400; opacity:.7">Personal injury</small></span>
+        <span class="tab on" id="tab-tbi3">TBi3 <small style="font-weight:400; opacity:.7">Personal injury</small></span>
       </div>
       <div class="tool-body" id="calcPanelT">
         <div class="inputs">
           <div class="field">
             <label for="tCases">Diagnostic cases per month <output id="toCases" class="tnum">150</output></label>
-            <input type="range" id="tCases" min="100" max="200" step="5" value="150">
+            <input type="range" id="tCases" min="100" max="200" step="5" value="150" aria-valuetext="150 cases per month">
             <div class="hint">Each unit captures ~100–200 cases a month. Roughly 3,000 accidents a month per 2.2M people.</div>
           </div>
           <div class="field">
             <label for="tOwn">Your fee per case <output id="toOwn" class="tnum">$150</output></label>
-            <input type="range" id="tOwn" min="100" max="300" step="5" value="150">
+            <input type="range" id="tOwn" min="100" max="300" step="5" value="150" aria-valuetext="$150">
             <div class="hint" id="tOwnHint">Diagnostic billed at $1,000 a case. Medical professional bills $850; your equipment-and-marketing fee is $150.</div>
           </div>
           <details class="assume">
@@ -723,13 +738,13 @@ footer nav a:hover{color:var(--ink)}
               <div class="num"><label for="tMed">Medical professional / case</label><input id="tMed" type="text" value="$850" readonly tabindex="-1"></div>
               <div class="num"><label for="tCost">Equipment cost ($)</label><input id="tCost" type="number" inputmode="numeric" min="0" step="25000" value="1000000"></div>
               <div class="num"><label for="tDown">Down payment ($)</label><input id="tDown" type="number" inputmode="numeric" min="0" step="5000" value="125000"></div>
-              <div class="num"><label for="tRate">Interest rate (%)</label><input id="tRate" type="number" inputmode="decimal" min="0" max="20" step="0.05" value="4.35"></div>
+              <div class="num"><label for="tRate">Assumed interest rate (%)</label><input id="tRate" type="number" inputmode="decimal" min="0" max="20" step="0.05" value="4.35"></div>
               <div class="num"><label for="tTerm">Term (years)</label><input id="tTerm" type="number" inputmode="numeric" min="1" max="25" step="1" value="15"></div>
             </div>
           </details>
         </div>
-        <div class="results" aria-live="polite">
-          <div class="headline-num"><span class="v tnum" id="tOwner">$190,478</span><span class="u">your fee revenue per year at the mature run-rate, after debt service</span></div>
+        <div class="results">
+          <div class="headline-num"><span class="v tnum" id="tOwner" aria-hidden="true">$190,478</span><span class="sr-only" id="tOwnerLive" aria-live="polite" aria-atomic="true">$190,478</span><span class="u">your fee revenue per year at the mature run-rate, after debt service</span></div>
           <div class="kpis">
             <div class="kpi"><span>Your first-year deduction</span><b class="tnum" id="tBonus">$1,000,000</b></div>
             <div class="kpi"><span>Your annual fee revenue</span><b class="tnum" id="tFeeY">$270,000</b></div>
@@ -744,7 +759,7 @@ footer nav a:hover{color:var(--ink)}
           </details>
         </div>
       </div>
-      <div class="tool-foot"><p class="fine" style="margin:0">Hypothetical model for illustration only, not a projection, guarantee or offer. Your fee is paid on case settlement, no later than 24 months; year one carries roughly a 12-month deferral while cases settle (typically 4–12 months), so first-year collections lag the run-rate shown — while the first-year deduction still lands in full. Per-case diagnostic fees in referral settings are subject to the §469/§465/§461(l) rules and the Stark Law and Anti-Kickback Statute noted below.</p></div>
+      <div class="tool-foot"><p class="fine" style="margin:0">Hypothetical model for illustration only, not a projection, guarantee or offer. Your fee is paid on case settlement, no later than 24 months; year one carries roughly a 12-month deferral while cases settle (typically 4–12 months), so first-year collections lag the run-rate shown. The first-year deduction does not depend on collections. Per-case diagnostic fees in referral settings are subject to the §469/§465/§461(l) rules and the Stark Law and Anti-Kickback Statute noted below.</p></div>
     </div>
   </div>
 </section>
@@ -775,11 +790,11 @@ footer nav a:hover{color:var(--ink)}
         </div>
         <div class="ctl">
           <label class="lbl sv-cost" for="sCost">Deduction size <output id="sCostOut" class="tnum">$500,000</output></label>
-          <input type="range" id="sCost" min="250000" max="3000000" step="25000" value="500000">
+          <input type="range" id="sCost" min="250000" max="3000000" step="25000" value="500000" aria-valuetext="$500,000">
         </div>
       </div>
-      <div class="sv-out" aria-live="polite">
-        <div class="v tnum" id="svSav">$97,368</div>
+      <div class="sv-out">
+        <div class="v tnum" id="svSav" aria-hidden="true">$97,368</div><span class="sr-only" id="svSavLive" aria-live="polite" aria-atomic="true">$97,368</span>
         <p class="cap">estimated year-one federal tax savings</p>
         <table><tbody>
           <tr><td>Federal tax without the strategy</td><td id="svTaxB">$106,448</td></tr>
@@ -793,7 +808,7 @@ footer nav a:hover{color:var(--ink)}
         <div class="sv-note" id="svNote"></div>
       </div>
     </div>
-    <p class="fine" style="margin-top:40px; max-width:110ch">Simplified federal illustration: 2026 brackets and standard deduction only (Rev. Proc. 2025-32). Ignores QBI (§199A), AMT, self-employment and payroll tax, net investment income tax, state income tax (many states decouple from bonus depreciation) and the device's year-one operating results. Depreciation is a deferral; §1245 recapture applies on disposition. Financing assumes about 12.5% down and the balance over 15 years at 4.35%, with debt service paid from your company's revenue share. Requires nonpassive treatment: a passive participant's loss produces $0 of current savings against wages or Roth conversions. Not tax advice.</p>
+    <p class="fine" style="margin-top:40px; max-width:110ch">Simplified federal illustration: 2026 brackets and standard deduction only (Rev. Proc. 2025-32). Ignores QBI (§199A), AMT, self-employment and payroll tax, net investment income tax, state income tax (many states decouple from bonus depreciation) and the device's year-one operating results. Depreciation is a deferral; §1245 recapture applies on disposition. Financing assumes about 12.5% down and the balance over 15 years at an assumed 4.35% interest rate, with debt service paid from your company's revenue share. Requires nonpassive treatment: a passive participant's loss produces $0 of current savings against wages or Roth conversions. Not tax advice.</p>
   </div>
 </section>
 
@@ -866,6 +881,7 @@ footer nav a:hover{color:var(--ink)}
 <section class="block paper" id="insights">
   <div class="wrap">
     <h2 class="h2">Latest from <span>the journal.</span></h2>
+    <p class="fine" style="margin:16px 0 0">General information, not tax, legal or investment advice.</p>
     <div id="soro-blog" class="soro-wrap"></div>
     <script src="https://app.trysoro.com/api/embed/e96117f7-8cf1-48f2-8b09-08de13c08744" defer></script>
     <!--BLOG_LINKS-->
@@ -901,15 +917,16 @@ footer nav a:hover{color:var(--ink)}
         </select></div>
       <div class="fld"><label for="fMsg">What would you like to discuss?</label><textarea id="fMsg" name="message"></textarea></div>
       <div class="hp" aria-hidden="true"><label for="fWeb">Company website</label><input id="fWeb" name="company_website" type="text" tabindex="-1" autocomplete="off"></div>
+      <p class="form-note">MH Services LLC will reply by email or phone about this inquiry. See our <a href="/privacy">Privacy notice</a>.</p>
       <button class="btn" type="submit">Send inquiry
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></button>
-      <p><a href="/privacy">Privacy and contact information</a></p>
+      <div class="form-msg" id="formErr" role="alert"></div>
       <div class="form-msg" id="formMsg" role="status" aria-live="polite"></div>
     </form>
   </div>
 </section>
 
-<section class="disc" id="disclosures">
+<section class="disc" id="disclosures" tabindex="-1">
   <div class="wrap">
     <h2>Important disclosures</h2>
     <p><sup>1</sup> Aggregate deductions claimed on equipment placed for MH Services LLC clients over the last three years. Past results do not predict any individual outcome.</p>
@@ -951,15 +968,24 @@ footer nav a:hover{color:var(--ink)}
     menuBtn.setAttribute('aria-expanded', open); menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
   });
   $('nav').addEventListener('click', function(e){ if (e.target.tagName === 'A') closeMenu(); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && hdr.classList.contains('open')){ closeMenu(); menuBtn.focus(); } });
 
-  /* hero film: the still is always visible; the loop fades in only once it can play */
-  var vid = $('heroVid');
-  if (vid && !reduce && !(navigator.connection && navigator.connection.saveData)){
-    vid.src = vid.dataset.src;
-    vid.addEventListener('playing', function(){ vid.classList.add('on'); }, {once:true});
-    vid.addEventListener('error', function(){ vid.remove(); });
-    var p = vid.play(); if (p && p.catch) p.catch(function(){});
+  /* hero film: the still is always visible; the loop fades in only once it can play.
+     Reduced-motion and data-saver visitors get no autoplay; the button starts it. */
+  var vid = $('heroVid'), vidBtn = $('vidBtn');
+  if (vid && vidBtn){
+    var setVidBtn = function(playing){ vidBtn.setAttribute('aria-label', playing ? 'Pause background video' : 'Play background video'); vidBtn.classList.toggle('paused', !playing); };
+    var startVid = function(){ if (!vid.getAttribute('src')) vid.src = vid.dataset.src; var p = vid.play(); if (p && p.catch) p.catch(function(){ setVidBtn(false); }); };
+    vid.addEventListener('playing', function(){ vid.classList.add('on'); setVidBtn(true); });
+    vid.addEventListener('pause', function(){ setVidBtn(false); });
+    vid.addEventListener('error', function(){ vid.remove(); vidBtn.remove(); });
+    vidBtn.addEventListener('click', function(){ if (vid.paused) startVid(); else vid.pause(); });
+    vidBtn.hidden = false;
+    if (!reduce && !(navigator.connection && navigator.connection.saveData)) startVid(); else setVidBtn(false);
   }
+
+  /* screen readers hear each headline figure once, with its final value */
+  function say(el, text){ clearTimeout(el._say); el._say = setTimeout(function(){ if (el.textContent !== text) el.textContent = text; }, 450); }
 
   function setVal(el, n, fmt){
     fmt = fmt || usd;
@@ -988,11 +1014,11 @@ footer nav a:hover{color:var(--ink)}
         b.firstChild.textContent = bv ? short(bv) : ''; s.firstChild.textContent = short(sv);
         b.style.visibility = bv ? 'visible' : 'hidden';
       });
-      setVal($('dBonus'), cost); setVal($('dStd'), cost * MACRS[0]); setVal($('dFwd'), cost * (1 - MACRS[0]));
+      setVal($('dBonus'), cost); say($('dBonusLive'), usd(cost)); setVal($('dStd'), cost * MACRS[0]); setVal($('dFwd'), cost * (1 - MACRS[0]));
       $('depChart').setAttribute('aria-label', 'Deduction by tax year on ' + usd(cost) + ': 100% bonus deducts ' + usd(cost) + ' in year one; the standard schedule deducts ' + MACRS.map(function(m, i){ return 'year ' + (i + 1) + ' ' + usd(cost * m); }).join(', '));
     }
     var dc = $('depCost');
-    function onCost(){ var c = +dc.value; $('depOut').textContent = usd(c); paint(dc); draw(c); }
+    function onCost(){ var c = +dc.value; $('depOut').textContent = usd(c); dc.setAttribute('aria-valuetext', usd(c)); paint(dc); draw(c); }
     dc.addEventListener('input', onCost); onCost();
   })();
 
@@ -1021,9 +1047,10 @@ footer nav a:hover{color:var(--ink)}
     var offM = netM > 0 ? netM * OFFICE : 0;
     var ownShM = netM - offM, ownerM = ownShM - debtM, margin = (price - cogs) * (1 - OFFICE);
     $('oPrice').textContent = usd(price); $('oVol').textContent = vol; paint($('cPrice')); paint($('cVol'));
+    $('cPrice').setAttribute('aria-valuetext', usd(price)); $('cVol').setAttribute('aria-valuetext', vol + ' treatments per month');
     $('cFin').value = usd(financed);
     var tw = instant ? function(el, n){ el.dataset.v = n; el.textContent = usd(n); } : setVal;
-    tw($('rOwner'), ownerM * 12); tw($('rBonus'), cost); tw($('rRevY'), revM * 12);
+    tw($('rOwner'), ownerM * 12); say($('rOwnerLive'), usd(ownerM * 12)); tw($('rBonus'), cost); tw($('rRevY'), revM * 12);
     $('rBE').textContent = margin > 0 ? Math.ceil(debtM / margin) + ' / mo' : '—';
     $('wfVol').textContent = 'at ' + vol + ' treatments a month';
     var rows = [['Treatment revenue', revM], ['− Cost of goods sold', -cogsM], ['Net profit (revenue − COGS)', netM], ['− Medical office share (50%)', -offM], ['Your company\'s share (50%)', ownShM], ['− Debt service (P&I on ' + usd(financed) + ')', -debtM], ['Your company\'s cash flow', ownerM]];
@@ -1039,21 +1066,12 @@ footer nav a:hover{color:var(--ink)}
     });
   }
   Object.keys(ids).forEach(function(f){ $(ids[f]).addEventListener('input', function(){ calc(false); }); });
-  var tabs = [].slice.call(document.querySelectorAll('#calculator .tab')), ind = $('tabInd');
-  function moveInd(t){ ind.style.width = t.offsetWidth + 'px'; ind.style.transform = 'translateX(' + (t.offsetLeft - 8) + 'px)'; }
-  function selectTab(t, focus){
-    tabs.forEach(function(x){ var on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; });
-    $('calcPanel').setAttribute('aria-labelledby', t.id); moveInd(t); if (focus) t.focus();
-    if (cur !== t.dataset.k){ cur = t.dataset.k; loadPreset(cur); }
-  }
-  tabs.forEach(function(t, i){
-    t.addEventListener('click', function(){ selectTab(t); });
-    t.addEventListener('keydown', function(e){ if (e.key === 'ArrowRight' || e.key === 'ArrowLeft'){ e.preventDefault(); selectTab(tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length], true); } });
-  });
-  function curTab(){ return tabs.filter(function(t){ return t.getAttribute('aria-selected') === 'true'; })[0]; }
-  window.addEventListener('resize', function(){ moveInd(curTab()); });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ moveInd(curTab()); });
-  moveInd(tabs[0]); loadPreset('eboo');
+  /* the EBOO heading pill is a label, not a tab: there is one program per calculator */
+  var tabLbl = $('tab-eboo'), ind = $('tabInd');
+  function moveInd(){ ind.style.width = tabLbl.offsetWidth + 'px'; ind.style.transform = 'translateX(' + (tabLbl.offsetLeft - 8) + 'px)'; }
+  window.addEventListener('resize', moveInd);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(moveInd);
+  moveInd(); loadPreset('eboo');
 
   /* ---------- tax savings ---------- */
   var DOWN_PCT = 0.125, EBL = {S:256000, J:512000}, STD = {S:16100, J:32200};
@@ -1066,10 +1084,10 @@ footer nav a:hover{color:var(--ink)}
     var m = sv[sv.type], st = sv.fs, inc = Math.max(0, m.inc), loss = m.cost, down = m.cost * DOWN_PCT;
     var usable = sv.type === 'w2' ? Math.min(loss, EBL[st]) : Math.min(loss, inc), carry = loss - usable;
     var taxB = tax(inc - STD[st], st), taxA = tax(inc - usable - STD[st], st), sav = taxB - taxA;
-    setVal($('svSav'), sav);
+    setVal($('svSav'), sav); say($('svSavLive'), usd(sav));
     $('svTaxB').textContent = usd(taxB); $('svTaxA').textContent = usd(taxA); $('svLoss').textContent = usd(-loss);
     $('svUse').textContent = usd(usable); $('svCarry').textContent = usd(carry); $('svDown').textContent = usd(down); $('svNet').textContent = usd(sav - down);
-    var sc = $('sCost'); sc.value = m.cost; $('sCostOut').textContent = usd(m.cost); paint(sc);
+    var sc = $('sCost'); sc.value = m.cost; $('sCostOut').textContent = usd(m.cost); sc.setAttribute('aria-valuetext', usd(m.cost)); paint(sc);
     var rate = usable > 0 ? (sav / usable * 100).toFixed(1) + '%' : '—';
     $('svNote').innerHTML = sv.type === 'w2'
       ? 'Wages and Roth conversions are nonbusiness income, so §461(l) caps the year-one offset at <b>' + usd(EBL[st]) + '</b>. Anything above it isn\'t lost: it carries forward as an NOL against future income, including your revenue share. Effective savings rate on the usable loss: <b>' + rate + '</b>.'
@@ -1094,14 +1112,30 @@ footer nav a:hover{color:var(--ink)}
     setTimeout(go, 2500);
   }
 
+  /* the Soro widget marks its list role="feed" without role="article" children; drop the invalid role */
+  (function(){
+    var box = $('soro-blog'); if (!box || !window.MutationObserver) return;
+    new MutationObserver(function(){ [].forEach.call(box.querySelectorAll('[role="feed"]'), function(f){ f.removeAttribute('role'); }); }).observe(box, {childList:true, subtree:true});
+  })();
+
   /* ---------- lead form: same contract as the current site, POST /api/lead ---------- */
-  var form = $('leadForm'), msg = $('formMsg');
+  var form = $('leadForm'), msg = $('formMsg'), err = $('formErr'), required = [form.name, form.email];
+  function fieldOk(f){ return !!f.value.trim() && (f !== form.email || f.checkValidity()); }
+  function markField(f, bad){
+    if (bad){ f.setAttribute('aria-invalid', 'true'); f.setAttribute('aria-describedby', 'formErr'); }
+    else { f.removeAttribute('aria-invalid'); f.removeAttribute('aria-describedby'); }
+  }
+  function clearMsgs(){ msg.className = 'form-msg'; msg.textContent = ''; err.className = 'form-msg'; err.textContent = ''; }
+  required.forEach(function(f){ f.addEventListener('input', function(){
+    if (f.getAttribute('aria-invalid') === 'true' && fieldOk(f)){ markField(f, false); if (!form.querySelector('[aria-invalid="true"]')) clearMsgs(); }
+  }); });
   form.addEventListener('submit', function(e){
-    e.preventDefault(); msg.className = 'form-msg'; msg.textContent = '';
+    e.preventDefault(); clearMsgs();
     if (form.company_website.value) return;
-    if (!form.name.value.trim() || !form.email.value.trim() || !form.email.checkValidity()){
-      msg.className = 'form-msg err'; msg.textContent = 'Please add your name and a valid email so we can reply.';
-      (!form.name.value.trim() ? form.name : form.email).focus(); return;
+    var bad = required.filter(function(f){ var b = !fieldOk(f); markField(f, b); return b; });
+    if (bad.length){
+      err.className = 'form-msg err'; err.textContent = 'Please add your name and a valid email so we can reply.';
+      bad[0].focus(); return;
     }
     var btn = form.querySelector('button[type=submit]'), label = btn.firstChild.nodeValue;
     btn.disabled = true; btn.firstChild.nodeValue = 'Sending… ';
@@ -1109,8 +1143,8 @@ footer nav a:hover{color:var(--ink)}
       .then(function(r){ if (!r.ok) throw new Error('Request failed'); return r.json(); })
       .then(function(result){ if (result.delivered !== true) throw new Error('Delivery not confirmed'); })
       .then(function(){ form.reset(); btn.disabled = false; btn.firstChild.nodeValue = label; msg.className = 'form-msg ok'; msg.textContent = 'Your inquiry was accepted by our email service. The team will follow up about scheduling.'; })
-      .catch(function(){ btn.disabled = false; btn.firstChild.nodeValue = label; msg.className = 'form-msg err';
-        msg.innerHTML = 'That didn\'t send. Please email <a href="mailto:chris@mhservicesllc.com">chris@mhservicesllc.com</a>, call <a href="tel:+17024982144">(702) 498-2144</a>, or <a href="https://calendly.com/chriscraig702/medical-device-tax-strategy" target="_blank" rel="noopener">book on the calendar</a>.'; });
+      .catch(function(){ btn.disabled = false; btn.firstChild.nodeValue = label; err.className = 'form-msg err';
+        err.innerHTML = 'That didn\'t send. Please email <a href="mailto:chris@mhservicesllc.com">chris@mhservicesllc.com</a>, call <a href="tel:+17024982144">(702) 498-2144</a>, or <a href="https://calendly.com/chriscraig702/medical-device-tax-strategy" target="_blank" rel="noopener">book on the calendar</a>.'; });
   });
 })();
 </script>
@@ -1134,10 +1168,12 @@ footer nav a:hover{color:var(--ink)}
     var billM = fee * cases, medM = medPer * cases, ownM = own * cases, cash = ownM - debtM;
 
     $('toCases').textContent = cases; $('toOwn').textContent = usd(own);
+    $('tCases').setAttribute('aria-valuetext', cases + ' cases per month'); $('tOwn').setAttribute('aria-valuetext', usd(own));
     paint($('tCases')); paint($('tOwn'));
     $('tMed').value = usd(medPer);
     $('tOwnHint').textContent = 'Diagnostic billed at ' + usd(fee) + ' a case. Medical professional bills ' + usd(medPer) + '; your equipment-and-marketing fee is ' + usd(own) + '.';
     $('tOwner').textContent = usd(cash * 12);
+    var live = $('tOwnerLive'); clearTimeout(live._say); live._say = setTimeout(function(){ if (live.textContent !== usd(cash * 12)) live.textContent = usd(cash * 12); }, 450);
     $('tBonus').textContent = usd(cost);
     $('tFeeY').textContent = usd(ownM * 12);
     $('tBE').textContent = own > 0 ? Math.ceil(debtM / own) + ' / mo' : '—';

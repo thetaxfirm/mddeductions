@@ -170,7 +170,7 @@ ${jsonLd.map(ldScript).join('\n')}
 }
 
 const chrome = {
-  header: `<header class="site"><a class="brand" href="/" aria-label="MD Deductions, medical device tax deductions home">MD Deductions</a><nav class="sitenav" aria-label="Primary"><a class="navlink" href="/blog">Articles</a><a class="navlink" href="/#calculator">Calculator</a><a class="navlink" href="/#contact">Book a call</a></nav></header>`,
+  header: `<a class="skip" href="#main">Skip to content</a><header class="site"><a class="brand" href="/" aria-label="MD Deductions, medical device tax deductions home">MD Deductions</a><nav class="sitenav" aria-label="Primary"><a class="navlink" href="/blog">Articles</a><a class="navlink" href="/#calculator">Calculator</a><a class="navlink" href="/#contact">Book a call</a></nav></header>`,
   footer: `<footer class="foot"><span>&copy; ${new Date().getFullYear()} MH Services LLC &middot; mddeductions.com. General information, not tax, legal or investment advice.</span><a href="/">Medical device tax deductions &rarr;</a></footer>`,
 };
 
@@ -215,7 +215,7 @@ function renderIndex(posts) {
   })}
 <body>
 ${chrome.header}
-<main class="page">
+<main class="page" id="main" tabindex="-1">
   <header class="masthead">
     <h1 class="page-title">Medical equipment tax deduction guides</h1>
     <p class="lede">Bonus depreciation, Section 179, material participation and the loss limits that decide whether a deduction is usable. Newest first.</p>
@@ -290,7 +290,7 @@ function renderPost(post, posts = []) {
   })}
 <body>
 ${chrome.header}
-<main class="page">
+<main class="page" id="main" tabindex="-1">
   <article class="article">
     <a class="back" href="/blog">&larr; All posts</a>
     <header class="post-header">
@@ -439,7 +439,7 @@ function main() {
 }
 
 const STYLES = `:root{
-  --ink:#16181d; --ink-soft:#41454e; --ink-faint:#8a8e97;
+  --ink:#16181d; --ink-soft:#41454e; --ink-faint:#696c74;
   --line:#e7e7ea; --accent:#0f5e4e; --accent-tint:#eaf3f0;
   --display:'Fraunces',Georgia,'Times New Roman',serif;
   --body:'Archivo',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
@@ -454,8 +454,12 @@ a{color:inherit}
   padding:1.25rem clamp(1.25rem,5vw,2.5rem);border-bottom:1px solid var(--line)}
 .brand{font-family:var(--display);font-weight:500;font-size:1.2rem;letter-spacing:-.01em;text-decoration:none}
 .sitenav{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;margin-left:auto}
-.navlink{font-size:.9rem;font-weight:600;color:var(--ink-soft);text-decoration:none}
+.navlink{font-size:.9rem;font-weight:600;color:var(--ink-soft);text-decoration:none;padding:.15rem 0}
 .navlink:hover{color:var(--accent)}
+
+.skip{position:absolute;left:12px;top:-120px;z-index:100;background:var(--ink);color:#fff;font-weight:600;font-size:.95rem;padding:.8rem 1.2rem;border-radius:999px;text-decoration:none}
+.skip:focus{top:12px}
+.page:focus{outline:none}
 
 .page{max-width:1140px;margin:0 auto;padding:clamp(2.5rem,6vw,4.5rem) clamp(1.25rem,5vw,2.5rem) 5rem}
 
